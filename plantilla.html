@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracking · Notas de pedido despachadas – RDC</title>
+<style>
+:root{
+  --bg:#f7f8fa; --white:#ffffff; --line:#e5e7eb; --line2:#c9cdd3;
+  --ink:#111827; --ink2:#374151; --mut:#6b7280; --mut2:#9ca3af;
+  --acc:#2563eb; --acc-bg:#e8efff; --acc-soft:#eef4ff;
+  --grid:#e5e7eb; --axis:#c3c2b7;
+  --st-sc:#eda100; --st-tr:#5598e7; --st-pa:#b8b7af; --st-pr:#d03b3b; --st-ok:#0e8a6a; --st-an:#6b6a64;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* layout */
+.app{display:flex;min-height:100vh}
+.side{width:236px;flex:none;background:var(--white);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 14px;border-bottom:1px solid var(--line);height:72px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
+.bt{font-weight:700;font-size:14.5px;letter-spacing:.02em;line-height:1.1}
+.bs{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink2);margin-top:3px;white-space:nowrap}
+.sec{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);padding:22px 16px 8px}
+.nav a{display:flex;align-items:center;gap:10px;margin:2px 6px;padding:9px 10px;border-radius:9px;color:var(--ink2);text-decoration:none;font-size:14px}
+.nav a:hover{background:#f3f4f6}
+.nav a.on{background:var(--acc-bg);color:var(--acc);font-weight:500}
+.nav svg{width:17px;height:17px;flex:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:58px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 40px}
+.crumb{font-size:13.5px;color:var(--mut)}
+.crumb span{margin:0 6px;color:var(--mut2)}
+.crumb b{color:var(--ink);font-weight:500}
+.burger{display:none;border:1px solid var(--line);background:var(--white);border-radius:8px;width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer}
+.content{padding:36px 40px 48px;max-width:1340px;width:100%}
+.phead{display:flex;align-items:center;gap:16px}
+.pic{width:48px;height:48px;border-radius:11px;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
+.pic svg{width:22px;height:22px}
+.eyebrow{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+h1{font-size:23px;font-weight:500;margin:1px 0 0}
+.meta{font-size:12.5px;color:var(--ink2);margin:6px 0 0 64px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:18px 0 20px}
+.tabs button{border:0;background:none;padding:6px 0 9px;color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:500}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.filters{padding:20px 20px 14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line)}
+.frow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.search{position:relative;flex:1 1 300px;max-width:360px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--mut)}
+.ctl{height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--white);color:var(--ink)}
+.search .ctl{width:100%;padding-left:34px}
+select.ctl{min-width:190px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:4px 11px;background:var(--white);font-size:12.5px;cursor:pointer;user-select:none}
+.chip.off{opacity:.4}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);cursor:pointer}
+.link{white-space:nowrap;color:var(--acc);cursor:pointer;background:none;border:0;padding:0;font-size:13px}
+.btn{height:34px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--white);cursor:pointer;color:var(--ink);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--white);padding:0 12px;height:34px;cursor:pointer;color:var(--ink2);font-size:13px}
+.seg button.on{background:var(--acc-bg);color:var(--acc);font-weight:500}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.hatch{background:repeating-linear-gradient(135deg,#b8b7af 0 2px,#e7e6e0 2px 4px)!important}
+.body{padding:18px 20px 20px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sc{overflow-x:auto;overflow-y:hidden}
+.muted{color:var(--mut);font-size:12.5px}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1.2fr;gap:12px;margin-bottom:22px}
+.k{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.k .l{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.k .v{font-size:30px;font-weight:600;margin-top:4px}
+.k.hero{background:#fffaf0;border-color:#f3dfb0}
+.k.hero .v{font-size:48px;line-height:1.05}
+.k .s{font-size:12.5px;color:var(--ink2);margin-top:2px;font-variant-numeric:tabular-nums}
+.k .p{font-size:12px;color:var(--mut);margin-top:6px}
+.k .rows{margin-top:8px;font-size:13px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.k .rows b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:0 0 10px}
+/* tablas */
+.tw{border:1px solid var(--line);border-radius:10px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);background:#f8fafc;white-space:nowrap;position:sticky;top:0}
+td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.cl{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.np{cursor:pointer}
+tr.np:hover td,tr.np:focus td{background:#f8fafc}
+tr.det td{background:#fafbfc;color:var(--ink2);font-size:12.5px;padding:6px 12px}
+tr.det td:first-child{padding-left:40px}
+.caret{display:inline-block;width:14px;color:var(--mut)}
+.units{display:inline-flex;gap:2px;vertical-align:middle;align-items:center}
+.cell{width:12px;height:12px;border-radius:3px;display:inline-block}
+.plus{font-size:11px;color:var(--mut);margin-left:3px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:#f3f4f6;border-radius:999px;padding:3px 10px 3px 4px}
+.badge .ic{width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.hot{font-weight:600}
+.pager{display:flex;justify-content:space-between;align-items:center;padding-top:12px;font-size:13px;color:var(--ink2)}
+/* barras horizontales */
+.hb{display:grid;grid-template-columns:240px 1fr 110px;gap:8px 12px;align-items:center;font-size:13px}
+.hb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.hb .nm:hover{color:var(--acc)}
+.hb .tw2{min-width:0}
+.hb .track{display:flex;gap:2px;height:16px;min-width:3px;cursor:pointer}
+.hb .track div{height:100%;min-width:1px}
+.hb .track div:last-child{border-radius:0 4px 4px 0}
+.hb .val{font-variant-numeric:tabular-nums;color:var(--ink2);text-align:right}
+.hb .hd{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:600;padding-bottom:4px;border-bottom:1px solid var(--line)}
+/* ayuda */
+.help{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+dl{margin:0;display:grid;grid-template-columns:200px 1fr;gap:0;font-size:13px}
+dt,dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+dt{font-weight:600;color:var(--ink2);padding-right:12px}
+dd{font-variant-numeric:tabular-nums}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.10);border-radius:10px;padding:9px 11px;font-size:12.5px;display:none;z-index:50;min-width:210px}
+#tip .t{font-weight:600;margin-bottom:4px}
+#tip .r{display:flex;justify-content:space-between;gap:14px}
+#tip .r i{display:inline-block;width:10px;height:2px;margin-right:6px;vertical-align:middle}
+#tip .r b{font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);font-size:13px;padding:28px 0;text-align:center}
+.err{background:#fdecec;border-radius:8px;padding:14px;color:#7a1d1d;margin:20px}
+.scrim{display:none}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.help{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.15)}
+  .side.open{transform:none}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(17,24,39,.25);z-index:20}
+  .burger{display:inline-flex}
+  .topbar{padding:0 16px}.content{padding:22px 16px 40px}.meta{margin-left:0}
+  .hb{grid-template-columns:130px 1fr 90px}dl{grid-template-columns:140px 1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" aria-label="Menú">
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h11v9.5h-11z"/><path d="M13.5 10h4.2l3 3.2V16h-7.2"/><circle cx="6.5" cy="17.5" r="1.7" fill="#2563eb"/><circle cx="17" cy="17.5" r="1.7" fill="#2563eb"/></svg></div>
+      <div><div class="bt">TRACKING</div><div class="bs">Seguimiento de pedidos</div></div>
+    </div>
+    <nav class="nav">
+      <div class="sec">Indicadores</div><div id="nav1"></div>
+      <div class="sec">Gestión</div><div id="nav2"></div>
+    </nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <div class="topbar">
+      <button class="burger" id="burger" aria-label="Abrir menú"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="crumb">Tracking<span>/</span><b id="crumb"></b></div>
+    </div>
+    <div class="content" id="app">
+      <div class="phead"><div class="pic" id="pic"></div><div><div class="eyebrow">Notas de pedido</div><h1 id="title"></h1></div></div>
+      <div class="meta" id="meta"></div>
+      <div class="tabs" id="gran" role="tablist"><button data-g="d" class="on" role="tab">Día</button><button data-g="w" role="tab">Semana</button><button data-g="m" role="tab">Mes</button><button data-g="y" role="tab">Año</button></div>
+      <div class="panel">
+        <div class="filters" id="filters">
+          <div class="frow">
+            <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="ctl" id="cli" list="cliList" placeholder="Buscar cliente" autocomplete="off" aria-label="Cliente"><datalist id="cliList"></datalist></div>
+            <select class="ctl" id="ven" aria-label="Vendedor"><option value="">Todos los vendedores</option></select>
+            <select class="ctl" id="rng" aria-label="Rango de despacho"><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="mes">Mes actual</option><option value="jun">Desde junio</option><option value="custom">Personalizado</option></select>
+            <span id="customBox" style="display:none"><input type="date" class="ctl" id="dFrom" aria-label="Desde"> <input type="date" class="ctl" id="dTo" aria-label="Hasta"></span>
+          </div>
+          <div class="frow">
+            <div id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+            <label class="chk"><input type="checkbox" id="arr"> Arrastre 09/06</label>
+            <button class="link" id="reset">Limpiar filtros</button>
+          </div>
+        </div>
+        <div class="body" id="body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script id="np-data" type="application/json">__NP_DATA__</script>
+<script>
+(function(){
+'use strict';
+// ================= parámetros =================
+const UMBRAL = 7;            // días para considerar vencida una entrega sin conformar
+const META_CONF = 15;        // meta: % de NP conformadas dentro de los 7 días
+const GOLIVE_ISO = '2026-06-09';
+const FERIADOS = new Set(['2026-01-01','2026-02-16','2026-02-17','2026-03-23','2026-03-24','2026-04-02','2026-04-03','2026-05-01','2026-05-25','2026-06-15','2026-06-20','2026-07-09','2026-07-10','2026-08-17','2026-10-12','2026-11-23','2026-12-07','2026-12-08','2026-12-25']);
+
+// ================= utilidades =================
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n == null || !isFinite(n) ? '–' : Math.round(n).toLocaleString('es-AR');
+const fmt1 = n => n == null || !isFinite(n) ? '–' : n.toLocaleString('es-AR', {maximumFractionDigits:1});
+const pc = (a, b) => b ? (a / b * 100).toLocaleString('es-AR', {maximumFractionDigits: a / b < 0.1 && a > 0 ? 1 : 0}) + '%' : '–';
+const tn = kg => (kg / 1000).toLocaleString('es-AR', {maximumFractionDigits: 0}) + '\u00a0t';
+const DOW = ['dom','lun','mar','mié','jue','vie','sáb'];
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+let RAW;
+try { RAW = JSON.parse($('np-data').textContent); } catch (e) {
+  $('app').innerHTML = '<div class="err">No se pudieron leer los datos embebidos. El indicador no se actualizó.</div>'; return;
+}
+const BASE = Date.UTC(+RAW.base.slice(0,4), +RAW.base.slice(5,7)-1, +RAW.base.slice(8,10));
+const dt = d => new Date(BASE + d * 864e5);
+const d2s = d => dt(d).toISOString().slice(0,10);
+const s2d = s => Math.round((Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)) - BASE) / 864e5);
+const ddmm = d => { const s = d2s(d); return s.slice(8,10) + '/' + s.slice(5,7); };
+const ddmmyy = d => { const s = d2s(d); return s.slice(8,10) + '/' + s.slice(5,7) + '/' + s.slice(2,4); };
+const dlab = d => DOW[dt(d).getUTCDay()] + ' ' + ddmm(d);
+const EXT = new Date(RAW.ext);
+const CORTE = s2d(new Date(EXT.getTime() - 3 * 3600e3).toISOString().slice(0,10)); // día de extracción en ART
+const GOLIVE = s2d(GOLIVE_ISO);
+const habil = d => { const w = dt(d).getUTCDay(); return w > 0 && w < 6 && !FERIADOS.has(d2s(d)); };
+const CLI = RAW.cli;
+
+// ================= estados =================
+// Estado agregado de la NP (orden de apilado, de la base hacia arriba)
+const ST = [
+  {k:'SC', n:'Abierta > 7 días',  c:'var(--st-sc)', hex:'#eda100', ic:'!', ict:'#0b0b0b'},
+  {k:'TR', n:'Abierta ≤ 7 días',  c:'var(--st-tr)', hex:'#5598e7', ic:'·', ict:'#fff'},
+  {k:'PA', n:'Parcial',           c:'var(--st-pa)', hex:'#b8b7af', ic:'◐', ict:'#0b0b0b', hatch:true},
+  {k:'PR', n:'Con problema',      c:'var(--st-pr)', hex:'#d03b3b', ic:'✕', ict:'#fff'},
+  {k:'OK', n:'Cerrada OK',        c:'var(--st-ok)', hex:'#0e8a6a', ic:'✓', ict:'#fff'}];
+const SI = Object.fromEntries(ST.map(s => [s.k, s]));
+const PREC = {PR:0, SC:1, TR:2, PA:3, OK:4};
+// Clase de cada entrega
+const EC = {OK:{n:'Conformada', c:'var(--st-ok)'}, PR:{n:'No conforme / rechazada', c:'var(--st-pr)'},
+  TR:{n:'Sin conformar ≤ 7 d', c:'var(--st-tr)'}, SC:{n:'Sin conformar > 7 d', c:'var(--st-sc)'},
+  AN:{n:'Anulada post-despacho', c:'var(--st-an)'}, PEND:{n:'Sin despachar', c:'', hatch:true}};
+const ECORD = {SC:0, TR:1, PR:2, AN:3, OK:4, PEND:5};
+
+// ================= modelo (port de modelo_np.py) =================
+function primerDespacho(h) {
+  let pas6 = false; for (let i = 1; i < h.length; i += 2) if (h[i] === 6) { pas6 = true; break; }
+  if (!pas6) return null;
+  for (let i = 0; i < h.length; i += 2) if (h[i+1] >= 6 && h[i+1] !== 9) return h[i];
+  return null;
+}
+function cierre(h, e) { for (let i = h.length - 2; i >= 0; i -= 2) if (h[i+1] === e) return h[i]; return null; }
+
+const ENT = []; // todas las entregas
+const Q = {no_conforme_sin_despacho:0, revertida_a_pendiente:0};
+for (const r of RAW.rows) {
+  const [np, oca, ci, ven, fc, e, kg, pct, trp, h] = r;
+  let des = primerDespacho(h);
+  if (des != null && e < 6) { Q.revertida_a_pendiente++; des = null; }
+  if (des == null && e === 8) Q.no_conforme_sin_despacho++;
+  const x = {np, oca, cli:ci, ven, fc, e, kg, pct, trp, des:null, cie:null, k:null, arr:false};
+  if (des != null) {
+    x.des = des; x.arr = des === GOLIVE;
+    x.cie = (e === 7 || e === 8 || e === 9 || e === 10) ? cierre(h, e) : null;
+    x.k = e === 7 ? 'OK' : (e === 8 || e === 10) ? 'PR' : e === 9 ? 'AN' : (CORTE - des <= UMBRAL ? 'TR' : 'SC');
+  }
+  ENT.push(x);
+}
+const BYNP = new Map();
+for (const x of ENT) { let a = BYNP.get(x.np); if (!a) BYNP.set(x.np, a = []); a.push(x); }
+// NP: el estado no depende del arrastre (usa todas las entregas despachadas); la inclusión sí.
+const NPS = [];
+for (const [n, xs] of BYNP) {
+  const desp = xs.filter(x => x.des != null);
+  if (!desp.length) continue;
+  const pend = xs.filter(x => x.des == null && x.e >= 1 && x.e <= 5);
+  const cnt = {OK:0, PR:0, TR:0, SC:0, AN:0}; desp.forEach(x => cnt[x.k]++);
+  const est = cnt.PR ? 'PR' : cnt.SC ? 'SC' : cnt.TR ? 'TR' : pend.length ? 'PA' : 'OK';
+  const ab = desp.filter(x => x.k === 'TR' || x.k === 'SC').map(x => CORTE - x.des);
+  const cies = desp.filter(x => x.cie != null).map(x => x.cie);
+  const o = {np:n, cli:xs[0].cli, ven:xs[0].ven, fc:xs[0].fc, desp, pend, est, cnt,
+    parcial: pend.length > 0, dmax: ab.length ? Math.max(...ab) : 0,
+    cierre: est === 'OK' && cies.length ? Math.max(...cies) : null,
+    kg: desp.reduce((a, x) => a + x.kg, 0),
+    hasNonArr: desp.some(x => !x.arr), firstNonArr: Math.min(...desp.filter(x => !x.arr).map(x => x.des).concat([Infinity])),
+    firstAll: Math.min(...desp.map(x => x.des))};
+  desp.forEach(x => x.N = o);
+  NPS.push(o);
+}
+// entregas despachadas indexadas por día de despacho
+const BYDAY = new Map();
+for (const x of ENT) if (x.des != null) { let a = BYDAY.get(x.des); if (!a) BYDAY.set(x.des, a = []); a.push(x); }
+// OCA compartidas entre NP
+const ocaCnt = new Map(); ENT.forEach(x => { if (x.oca) ocaCnt.set(x.oca, (ocaCnt.get(x.oca) || 0) + 1); });
+Q.ocas_compartidas = [...ocaCnt.values()].filter(c => c > 1).length;
+Q.entregas_total = ENT.length;
+Q.despachadas = ENT.filter(x => x.des != null).length;
+Q.arrastre_ent = ENT.filter(x => x.arr).length;
+Q.arrastre_np = NPS.filter(o => !o.hasNonArr).length;
+Q.desp_sin_arr = ENT.filter(x => x.des != null && !x.arr);
+Q.kg0 = Q.desp_sin_arr.filter(x => x.kg === 0).length;
+Q.pct100 = Q.desp_sin_arr.filter(x => x.pct > 100).length;
+Q.trp = Q.desp_sin_arr.filter(x => x.trp === 1).length;
+Q.ven0 = NPS.filter(o => o.hasNonArr && o.ven === 0).length;
+Q.an = ENT.filter(x => x.k === 'AN').length;
+
+// ================= estado de la vista =================
+const S = {g:'d', rng:'30', from:null, to:null, cli:'', ven:'', st:new Set(ST.map(s => s.k)), arr:false, sel:null, ord:'a', lim:50, open:new Set(), table:false};
+const firstDay = () => S.arr ? GOLIVE : GOLIVE + 1;
+function range() {
+  let a, b = CORTE;
+  if (S.rng === '30') a = CORTE - 29;
+  else if (S.rng === '90') a = CORTE - 89;
+  else if (S.rng === 'mes') a = s2d(d2s(CORTE).slice(0,8) + '01');
+  else if (S.rng === 'jun') a = firstDay();
+  else { a = S.from != null ? S.from : CORTE - 29; b = S.to != null ? S.to : CORTE; }
+  a = Math.max(a, firstDay()); b = Math.min(b, CORTE);
+  return [a, Math.max(a, b)];
+}
+const npOk = o => (S.cli === '' || o.cli === S.cli) && (S.ven === '' || o.ven === +S.ven) && (S.arr || o.hasNonArr);
+const entOk = x => (S.arr || !x.arr) && npOk(x.N);
+
+// agrega un intervalo de días [a,b]
+function agg(a, b) {
+  const set = new Set(); let ent = 0, kg = 0, kg0 = 0;
+  for (let d = a; d <= b; d++) { const L = BYDAY.get(d); if (!L) continue;
+    for (const x of L) { if (!entOk(x)) continue; set.add(x.N); ent++; kg += x.kg; if (x.kg === 0) kg0++; } }
+  const c = {SC:0, TR:0, PA:0, PR:0, OK:0}; let par = 0;
+  for (const o of set) { c[o.est]++; if (o.parcial) par++; }
+  return {nps:set, np:set.size, ent, kg, kg0, c, par, a, b};
+}
+// periodos según apertura
+function periods() {
+  const [a, b] = range(), P = [];
+  if (S.g === 'd') {
+    for (let d = a; d <= b; d++) { const g = agg(d, d); if (!habil(d) && g.np === 0) continue;
+      g.l = DOW[dt(d).getUTCDay()] + ' ' + dt(d).getUTCDate(); g.L = 'el ' + dlab(d) + (d === CORTE ? ' (día en curso)' : '');
+      g.T = dlab(d) + '/' + d2s(d).slice(2,4); g.hab = habil(d); g.partial = d === CORTE; P.push(g); }
+  } else if (S.g === 'w') {
+    let s = a - ((dt(a).getUTCDay() + 6) % 7);
+    for (; s <= b; s += 7) { const s2 = Math.max(s, a), e2 = Math.min(s + 6, b), g = agg(s2, e2);
+      g.l = ddmm(s); g.L = 'la semana del ' + ddmm(s) + (s2 > s || e2 < s + 6 ? ' (' + ddmm(s2) + ' al ' + ddmm(e2) + ')' : '');
+      g.T = 'Semana del ' + ddmmyy(s); g.partial = e2 < s + 6 || s2 > s; P.push(g); }
+  } else if (S.g === 'm') {
+    let y = dt(a).getUTCFullYear(), m = dt(a).getUTCMonth();
+    for (;;) { const s = Math.round((Date.UTC(y, m, 1) - BASE) / 864e5); if (s > b) break;
+      const e = Math.round((Date.UTC(y, m + 1, 0) - BASE) / 864e5), s2 = Math.max(s, a), e2 = Math.min(e, b), g = agg(s2, e2);
+      g.l = MES[m] + ' ' + String(y).slice(2); g.L = MESL[m] + ' ' + y + (s2 > s || e2 < e ? ' (' + ddmm(s2) + ' al ' + ddmm(e2) + ')' : '');
+      g.T = MESL[m] + ' ' + y; g.partial = s2 > s || e2 < e; P.push(g); m++; if (m > 11) { m = 0; y++; } }
+  } else {
+    for (let y = dt(a).getUTCFullYear(); ; y++) { const s = s2d(y + '-01-01'); if (s > b) break;
+      const e = s2d(y + '-12-31'), s2 = Math.max(s, a), e2 = Math.min(e, b), g = agg(s2, e2);
+      g.l = String(y); g.L = String(y) + ' (' + ddmm(s2) + ' al ' + ddmm(e2) + ')'; g.T = String(y); g.partial = true; P.push(g); }
+  }
+  return P;
+}
+// NP "maduras": su primer despacho dentro del intervalo tiene más de 7 días
+function madurez(g) {
+  let n = 0, sc = 0;
+  for (const o of g.nps) { let f = Infinity;
+    for (const x of o.desp) if ((S.arr || !x.arr) && x.des >= g.a && x.des <= g.b && x.des < f) f = x.des;
+    if (CORTE - f > UMBRAL) { n++; if (o.est === 'SC') sc++; } }
+  return {n, sc};
+}
+
+// ================= vistas =================
+const ICON = {
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  bars:'<path d="M3 20.5h18"/><path d="M6.5 17V9"/><path d="M12 17V4.5"/><path d="M17.5 17v-5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  check:'<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.4l2.5 2.5 5-5.3"/>',
+  list:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.6"/>',
+  users:'<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.8-3.2 3.1-5 6-5s5.2 1.8 6 5"/><path d="M15.5 5.3a3.3 3.3 0 010 6.4"/><path d="M17.5 14.8c1.7.6 2.9 2.2 3.4 4.7"/>',
+  user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.9-3.8 3.9-6 7.5-6s6.6 2.2 7.5 6"/>',
+  trend:'<path d="M3.5 17l5.5-5.5 4 4 7.5-7.5"/><path d="M15 8h5.5v5.5"/>',
+  info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.6v.1" stroke-width="2.4"/>'};
+const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const VIEWS = [
+  {id:'resumen', n:'Resumen', ic:'grid'},
+  {id:'abiertas-cerradas', n:'Abiertas vs. cerradas', ic:'bars'},
+  {id:'composicion-abiertas', n:'Composición de abiertas', ic:'clock'},
+  {id:'composicion-cerradas', n:'Composición de cerradas', ic:'check'},
+  {id:'detalle', n:'Detalle de NP', ic:'list'},
+  {id:'clientes', n:'Clientes', ic:'users'},
+  {id:'vendedores', n:'Vendedores', ic:'user'},
+  {id:'conformacion', n:'Conformación', ic:'trend'}];
+const HELPV = {id:'ayuda', n:'Ayuda', ic:'info'};
+const ALLV = VIEWS.concat([HELPV]);
+let VIEW = 'resumen';
+$('nav1').innerHTML = VIEWS.map(v => `<a href="#${v.id}" data-v="${v.id}">${svgI(v.ic)}<span>${v.n}</span></a>`).join('');
+$('nav2').innerHTML = `<a href="#${HELPV.id}" data-v="${HELPV.id}">${svgI(HELPV.ic)}<span>${HELPV.n}</span></a>`;
+
+// ---------- helpers ----------
+const swatch = k => `<span class="sw${SI[k].hatch ? ' hatch' : ''}" style="background:${SI[k].c}"></span>`;
+const tipEl = $('tip');
+function tip(e, title, rows) {
+  tipEl.textContent = ''; const t = document.createElement('div'); t.className = 't'; t.textContent = title; tipEl.appendChild(t);
+  for (const [n, v, col] of rows) { const r = document.createElement('div'); r.className = 'r'; const l = document.createElement('span');
+    if (col) { const i = document.createElement('i'); i.style.background = col; l.appendChild(i); }
+    l.appendChild(document.createTextNode(n)); const b = document.createElement('b'); b.textContent = v; r.append(l, b); tipEl.appendChild(r); }
+  tipEl.style.display = 'block';
+  const rc = e.target.getBoundingClientRect ? e.target.getBoundingClientRect() : null;
+  const x = e.clientX ? e.clientX : (rc ? rc.left + rc.width / 2 : 0), y = e.clientY ? e.clientY : (rc ? rc.top : 0);
+  tipEl.style.left = Math.min(x + 14, innerWidth - 240) + 'px'; tipEl.style.top = Math.min(y + 14, innerHeight - 200) + 'px';
+}
+const hideTip = () => tipEl.style.display = 'none';
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const abN = g => g.c.SC + g.c.TR, ceN = g => g.c.OK + g.c.PR + g.c.PA;
+const SEG_A = [
+  {n:'Abiertas', hex:'#eda100', txt:'#0b0b0b', ks:['SC','TR'], get:abN},
+  {n:'Cerradas', hex:'#0e8a6a', txt:'#ffffff', ks:['OK','PR','PA'], get:ceN}];
+const SEG_B = [
+  {n:'Abierta > 7 días', hex:'#eda100', txt:'#0b0b0b', ks:['SC'], get:g => g.c.SC},
+  {n:'Abierta ≤ 7 días', hex:'#5598e7', txt:'#ffffff', ks:['TR'], get:g => g.c.TR}];
+const SEG_C = [
+  {n:'Cerrada OK', hex:'#0e8a6a', txt:'#ffffff', ks:['OK'], get:g => g.c.OK},
+  {n:'Con problema', hex:'#d03b3b', txt:'#ffffff', ks:['PR'], get:g => g.c.PR},
+  {n:'Parcial', hex:'#b8b7af', txt:'#0b0b0b', ks:['PA'], get:g => g.c.PA, hatch:true}];
+function pcts(vals) {
+  const t = vals.reduce((s, v) => s + v, 0); if (!t) return vals.map(() => 0);
+  const raw = vals.map(v => v / t * 100), fl = raw.map(Math.floor); let rest = 100 - fl.reduce((s, v) => s + v, 0);
+  raw.map((v, i) => [v - fl[i], i]).sort((x, y) => y[0] - x[0]).forEach(([, i]) => { if (rest > 0 && vals[i] > 0) { fl[i]++; rest--; } });
+  return fl;
+}
+const legSeg = segs => `<div class="legend">${segs.map(s => `<span><span class="sw${s.hatch ? ' hatch' : ''}" style="background:${s.hatch ? '' : s.hex}"></span>${s.n}</span>`).join('')}</div>`;
+const legST = () => `<div class="legend">${ST.map(s => `<span>${swatch(s.k)}${s.n}</span>`).join('')}</div>`;
+const goDetalle = i => { S.sel = i; S.lim = 50; S.open.clear(); hideTip(); if (location.hash === '#detalle') render(); else location.hash = '#detalle'; };
+const emptyMsg = '<div class="empty">Sin despachos con estos filtros · <button class="link" data-reset>Limpiar filtros</button></div>';
+
+// ---------- gráfico de barras al 100% ----------
+function chart100(id, segs, aria) {
+  const el = $(id), cw = el.clientWidth || 1180, n = P.length;
+  const H = 300, ml = 44, mr = 8, mt = 26, mb = 42, ph = H - mt - mb;
+  const slot = Math.max(40, (cw - ml - mr) / n), W = Math.max(cw, Math.ceil(ml + mr + slot * n)), bw = Math.min(48, slot * .72);
+  const y = f => mt + ph - f * ph, every = Math.ceil(36 / slot);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block" role="img" aria-label="${esc(aria)}"><defs><pattern id="hatch${id}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#e7e6e0"/><rect width="2" height="4" fill="#b8b7af"/></pattern></defs>`;
+  for (let v = 0; v <= 100; v += 25) s += `<line x1="${ml}" x2="${W - mr}" y1="${y(v / 100)}" y2="${y(v / 100)}" stroke="${v ? '#e5e7eb' : '#c3c2b7'}"/><text x="${ml - 6}" y="${y(v / 100) + 4}" font-size="11" fill="#6b7280" text-anchor="end">${v}%</text>`;
+  P.forEach((p, i) => {
+    const cx = ml + slot * i + slot / 2, x0 = cx - bw / 2, vals = segs.map(sg => sg.get(p)), tot = vals.reduce((a, v) => a + v, 0), pr = pcts(vals);
+    if (i === S.sel) s += `<rect x="${ml + slot * i + 1}" y="${mt - 24}" width="${slot - 2}" height="${ph + 24 + 36}" rx="6" fill="#eef4ff"/>`;
+    if (!tot) s += `<text x="${cx}" y="${y(0) - 6}" font-size="10.5" fill="#9ca3af" text-anchor="middle">0</text>`;
+    let acc = 0; const live = segs.map((sg, j) => j).filter(j => vals[j] > 0);
+    live.forEach((j, q) => {
+      const sg = segs[j], f = vals[j] / tot, yt = y(acc + f), yb = y(acc) - (q ? 2 : 0), h = yb - yt, top = q === live.length - 1, r = Math.min(4, Math.max(0, h));
+      if (h > 0.3) {
+        const d = top ? `M${x0},${yb} V${yt + r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + bw - r} Q${x0 + bw},${yt} ${x0 + bw},${yt + r} V${yb} Z` : `M${x0},${yb} V${yt} H${x0 + bw} V${yb} Z`;
+        const on = sg.ks.some(k => S.st.has(k));
+        s += `<path d="${d}" fill="${sg.hatch ? `url(#hatch${id})` : sg.hex}" opacity="${on ? 1 : .22}"/>`;
+        if (bw >= 26 && h >= 15 && on) s += `<text x="${cx}" y="${(yt + yb) / 2 + 4}" font-size="10.5" font-weight="600" fill="${sg.txt}" text-anchor="middle">${pr[j]}%</text>`;
+      }
+      acc += f; });
+    if (tot) s += `<text x="${cx}" y="${mt - 8}" font-size="11.5" font-weight="600" fill="#111827" text-anchor="middle">${fmt(tot)}</text>`;
+    if (i % every === 0 || i === S.sel) {
+      s += `<text x="${cx}" y="${mt + ph + 16}" font-size="11" fill="${S.g === 'd' && !p.hab ? '#9ca3af' : '#374151'}" text-anchor="middle">${esc(p.l)}</text>`;
+      if (p.partial && S.g === 'd') s += `<text x="${cx}" y="${mt + ph + 30}" font-size="10" fill="#9ca3af" text-anchor="middle">en curso</text>`;
+    }
+    s += `<rect class="hit" data-i="${i}" x="${ml + slot * i}" y="${mt - 24}" width="${slot}" height="${ph + 60}" fill="transparent" style="cursor:pointer;outline:none" tabindex="0" role="button" aria-label="${esc(p.T)}: ${segs.map((sg, j) => sg.n + ' ' + vals[j] + ' NP, ' + pr[j] + '%').join('; ')}"/>`;
+  });
+  if (S.g === 'd') { const i7 = P.findIndex(p => CORTE - p.a <= UMBRAL); if (i7 > 0) { const xx = ml + slot * i7; s += `<line x1="${xx}" x2="${xx}" y1="${mt - 4}" y2="${mt + ph}" stroke="#6b7280" stroke-width="1"/><text x="${xx + 5}" y="${mt + ph + 30}" font-size="10" fill="#374151">≤ 7 d</text><text x="${xx - 5}" y="${mt + ph + 30}" font-size="10" fill="#374151" text-anchor="end">> 7 d</text>`; } }
+  s += '</svg>';
+  el.innerHTML = s;
+  el.querySelectorAll('.hit').forEach(h => { const i = +h.dataset.i, p = P[i], vals = segs.map(sg => sg.get(p)), tot = vals.reduce((a, v) => a + v, 0);
+    const show = e => tip(e, p.T + (p.partial && S.g === 'd' ? ' (en curso)' : ''), [['Total', fmt(tot) + ' NP'], ...segs.map((sg, j) => [sg.n, `${fmt(vals[j])} NP · ${tot ? fmt1(Math.round(vals[j] / tot * 1000) / 10) : 0}%`, sg.hex]), ...(segs === SEG_A ? [['Entregas (OCA)', fmt(p.ent)], ['Kg', fmt(p.kg)], ['Entregas sin kg', fmt(p.kg0)]] : [])]);
+    h.addEventListener('mousemove', show); h.addEventListener('focus', show); h.addEventListener('mouseleave', hideTip); h.addEventListener('blur', hideTip);
+    h.addEventListener('click', () => goDetalle(i)); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goDetalle(i); } });
+  });
+  if (el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, ml + slot * S.sel - el.clientWidth / 2);
+}
+function tableABC() {
+  const th = {d:'Día', w:'Semana', m:'Mes', y:'Año'}[S.g];
+  return `<div class="tw" style="max-height:480px"><table><tr><th>${th}</th><th class="n">NP</th><th class="n">Abiertas</th><th class="n">% abiertas</th><th class="n">> 7 d</th><th class="n">≤ 7 d</th><th class="n">Cerradas</th><th class="n">% cerradas</th><th class="n">OK</th><th class="n">Problema</th><th class="n">Parcial</th><th class="n">Entregas</th><th class="n">Kg</th></tr>` +
+    P.map((p, i) => { const pr = pcts([abN(p), ceN(p)]); return `<tr class="np" data-i="${i}" tabindex="0"><td>${esc(p.T)}</td><td class="n"><b>${fmt(p.np)}</b></td><td class="n">${fmt(abN(p))}</td><td class="n">${p.np ? pr[0] + '%' : '–'}</td><td class="n">${fmt(p.c.SC)}</td><td class="n">${fmt(p.c.TR)}</td><td class="n">${fmt(ceN(p))}</td><td class="n">${p.np ? pr[1] + '%' : '–'}</td><td class="n">${fmt(p.c.OK)}</td><td class="n">${fmt(p.c.PR)}</td><td class="n">${fmt(p.c.PA)}</td><td class="n">${fmt(p.ent)}</td><td class="n">${fmt(p.kg)}</td></tr>`; }).reverse().join('') + '</table></div>';
+}
+function bindRows(root) { root.querySelectorAll('tr.np[data-i]').forEach(tr => { const i = +tr.dataset.i; tr.onclick = () => goDetalle(i); tr.onkeydown = e => { if (e.key === 'Enter') goDetalle(i); }; }); }
+function chartView(segs, aria, withTable) {
+  const B = $('body');
+  B.innerHTML = `<div class="bar">${legSeg(segs)}${withTable ? `<div class="seg" id="vmode"><button data-m="g" class="${S.table ? '' : 'on'}">Gráfico</button><button data-m="t" class="${S.table ? 'on' : ''}">Tabla</button></div>` : ''}</div><div class="sc" id="chart"></div>`;
+  if (withTable) document.querySelectorAll('#vmode button').forEach(b => b.onclick = () => { S.table = b.dataset.m === 't'; render(); });
+  if (withTable && S.table) { $('chart').innerHTML = tableABC(); bindRows($('chart')); }
+  else chart100('chart', segs, aria);
+}
+
+// ---------- Resumen ----------
+function viewResumen(T, a, b) {
+  const len = b - a + 1, pa = a - len, pb = a - 1, prev = pa >= firstDay() ? agg(pa, pb) : null, p = P[S.sel];
+  const ab = abN(T), ce = ceN(T);
+  const sel = f => p && p.np ? `<div class="p">${esc(cap(p.T))}: ${f(p)}</div>` : '';
+  const k = (cls, l, v, s, extra) => `<div class="k ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div>${extra || ''}</div>`;
+  const sw2 = hex => `<span class="sw" style="background:${hex}"></span>`;
+  let cmp;
+  if (!prev || !prev.np) cmp = k('', `vs. período anterior`, '–', '');
+  else {
+    const mT = madurez(T), mP = madurez(prev), pp = (x, y) => { const d = Math.round(x - y); return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' pp'; };
+    cmp = `<div class="k"><div class="l">vs. ${ddmm(pa)}–${ddmm(pb)}</div><div class="rows">` +
+      `<span>NP despachadas</span><b>${T.np - prev.np >= 0 ? '+' : '−'}${pc(Math.abs(T.np - prev.np), prev.np)}</b>` +
+      `<span>% > 7 d (NP con más de 7 días)</span><b>${pp(mT.n ? mT.sc / mT.n * 100 : 0, mP.n ? mP.sc / mP.n * 100 : 0)}</b>` +
+      `<span>% cerradas</span><b>${pp(T.np ? ce / T.np * 100 : 0, prev.np ? ceN(prev) / prev.np * 100 : 0)}</b></div></div>`;
+  }
+  $('body').innerHTML = `<div class="kpis">` +
+    k('hero', `${swatch('SC')}% abiertas > 7 días`, pc(T.c.SC, T.np), `${fmt(T.c.SC)} de ${fmt(T.np)} NP`, sel(x => pc(x.c.SC, x.np))) +
+    k('', 'NP despachadas', fmt(T.np), `${fmt(T.ent)} entregas · ${tn(T.kg)}`, sel(x => fmt(x.np) + ' NP')) +
+    k('', `${sw2('#eda100')}% abiertas`, pc(ab, T.np), `> 7 d ${pc(T.c.SC, T.np)} · ≤ 7 d ${pc(T.c.TR, T.np)}`, sel(x => pc(abN(x), x.np))) +
+    k('', `${sw2('#0e8a6a')}% cerradas`, pc(ce, T.np), `OK ${pc(T.c.OK, T.np)} · problema ${pc(T.c.PR, T.np)} · parcial ${pc(T.c.PA, T.np)}`, sel(x => pc(ceN(x), x.np))) +
+    cmp + `</div><h3>Por ${({d:'día', w:'semana', m:'mes', y:'año'})[S.g]}</h3>` + tableABC();
+  bindRows($('body'));
+}
+
+// ---------- Detalle de NP ----------
+const cell = x => { const k = x.des == null ? 'PEND' : x.k, c = EC[k];
+  return `<span class="cell${c.hatch ? ' hatch' : ''}" style="background:${c.c}" title="${esc((x.oca ? 'OCA ' + x.oca : 'Sin OCA') + ' · ' + c.n)}"></span>`; };
+const badge = k => `<span class="badge"><span class="ic${SI[k].hatch ? ' hatch' : ''}" style="background:${SI[k].c};color:${SI[k].ict}">${SI[k].ic}</span>${SI[k].n}</span>`;
+function viewDetalle() {
+  const p = P[S.sel], B = $('body');
+  if (!p) { B.innerHTML = emptyMsg; bindReset(); return; }
+  let L = [...p.nps]; const all = L.length;
+  L = L.filter(o => S.st.has(o.est));
+  if (S.ord === 'a') L.sort((x, y) => PREC[x.est] - PREC[y.est] || y.dmax - x.dmax || x.np - y.np);
+  else L.sort((x, y) => CLI[x.cli][1].localeCompare(CLI[y.cli][1], 'es') || PREC[x.est] - PREC[y.est] || x.np - y.np);
+  let h = `<div class="bar"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button class="btn" id="pPrev" aria-label="Período anterior" ${S.sel <= 0 ? 'disabled' : ''}>‹</button>
+    <select class="ctl" id="pSel" style="height:34px;min-width:200px">${P.map((x, i) => `<option value="${i}" ${i === S.sel ? 'selected' : ''}>${esc(cap(x.T))} · ${fmt(x.np)} NP</option>`).join('')}</select>
+    <button class="btn" id="pNext" aria-label="Período siguiente" ${S.sel >= P.length - 1 ? 'disabled' : ''}>›</button>
+    <span class="muted">${fmt(p.np)} NP · ${fmt(p.ent)} entregas · ${tn(p.kg)}</span></div>
+    <div class="seg" id="ord"><button data-o="a" class="${S.ord === 'a' ? 'on' : ''}">Más atrasadas</button><button data-o="c" class="${S.ord === 'c' ? 'on' : ''}">Por cliente</button></div></div>`;
+  if (!L.length) h += '<div class="empty">0 NP en los estados elegidos</div>';
+  else {
+    h += '<div class="tw"><table><tr><th></th><th>NP</th><th>Cliente</th><th class="n">Vend.</th><th>Carga</th><th class="n">Entregas</th><th>Composición</th><th class="n">Kg</th><th>Estado</th><th class="n">Días</th></tr>';
+    for (const o of L.slice(0, S.lim)) {
+      const ents = [...o.desp].sort((a, b) => ECORD[a.k] - ECORD[b.k] || a.des - b.des).concat(o.pend);
+      const isO = S.open.has(o.np);
+      h += `<tr class="np" tabindex="0" data-np="${o.np}" aria-expanded="${isO}"><td><span class="caret">${isO ? '▾' : '▸'}</span></td><td><b>${o.np}</b></td><td class="cl" title="${esc(CLI[o.cli][1])}">${esc(CLI[o.cli][1])}</td><td class="n">${o.ven || 's/v'}</td><td>${ddmm(o.fc)}</td><td class="n">${o.desp.length} de ${o.desp.length + o.pend.length}</td><td><span class="units">${ents.slice(0, 12).map(cell).join('')}${ents.length > 12 ? `<span class="plus">+${ents.length - 12}</span>` : ''}</span></td><td class="n">${fmt(o.kg)}</td><td>${badge(o.est)}</td><td class="n ${o.dmax > UMBRAL ? 'hot' : ''}">${o.est === 'SC' || o.est === 'TR' ? o.dmax : '–'}</td></tr>`;
+      if (isO) {
+        h += `<tr class="det"><td colspan="2"><b>OCA</b></td><td colspan="3"><b>Despacho</b></td><td></td><td><b>Estado</b></td><td class="n"><b>Kg</b></td><td colspan="2"><b>Cierre</b></td></tr>`;
+        for (const x of ents) { const k = x.des == null ? 'PEND' : x.k;
+          h += `<tr class="det"><td colspan="2">${x.oca || '–'}</td><td colspan="3">${x.des == null ? '–' : dlab(x.des) + '/' + d2s(x.des).slice(2,4) + (x.arr ? ' · arrastre' : '')}</td><td></td><td>${cell(x)} ${EC[k].n}</td><td class="n">${fmt(x.kg)}</td><td colspan="2">${x.cie != null ? ddmmyy(x.cie) : (k === 'TR' || k === 'SC') ? (CORTE - x.des) + ' d abierta' : '–'}</td></tr>`; }
+      }
+    }
+    h += `</table></div><div class="pager"><span>${fmt(Math.min(S.lim, L.length))} de ${fmt(L.length)} NP${L.length < all ? ` · ${fmt(all - L.length)} ocultas por estado` : ''}</span>${L.length > S.lim ? '<button class="btn" id="more">Ver 50 más</button>' : '<span></span>'}</div>`;
+  }
+  B.innerHTML = h;
+  B.querySelectorAll('tr.np').forEach(tr => { const t = () => { const n = +tr.dataset.np; S.open.has(n) ? S.open.delete(n) : S.open.add(n); viewDetalle(); };
+    tr.addEventListener('click', t); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }); });
+  const mb = $('more'); if (mb) mb.onclick = () => { S.lim += 50; viewDetalle(); };
+  document.querySelectorAll('#ord button').forEach(b => b.onclick = () => { S.ord = b.dataset.o; S.lim = 50; viewDetalle(); });
+  const setP = i => { S.sel = Math.max(0, Math.min(P.length - 1, i)); S.lim = 50; S.open.clear(); render(); };
+  $('pSel').onchange = () => setP(+$('pSel').value); $('pPrev').onclick = () => setP(S.sel - 1); $('pNext').onclick = () => setP(S.sel + 1);
+}
+
+// ---------- Clientes y vendedores ----------
+function groupBy(T, key) {
+  const m = new Map();
+  for (const o of T.nps) { const kk = key(o); let g = m.get(kk); if (!g) m.set(kk, g = {key:kk, SC:0, TR:0, PA:0, PR:0, OK:0, tot:0}); g[o.est]++; g.tot++; }
+  return [...m.values()];
+}
+function hbar(rows, head, lab, onclick) {
+  const mx = Math.max(1, ...rows.map(r => r.tot));
+  const h = `<div class="hd">${head[0]}</div><div class="hd">${head[1]}</div><div class="hd" style="text-align:right">${head[2]}</div>` +
+    rows.map((r, i) => `<div class="nm" data-i="${i}" tabindex="0" title="${esc(r.name)}">${esc(r.name)}</div><div class="tw2"><div class="track" data-i="${i}" style="width:${r.tot / mx * 100}%">${ST.filter(t => r[t.k]).map(t => `<div class="${t.hatch ? 'hatch' : ''}" style="flex:${r[t.k]};background:${t.c};opacity:${S.st.has(t.k) ? 1 : .22}"></div>`).join('')}</div></div><div class="val">${lab(r)}</div>`).join('');
+  $('hb').innerHTML = h;
+  $('hb').querySelectorAll('.nm').forEach(n => { const r = rows[+n.dataset.i]; n.onclick = () => onclick(r); n.onkeydown = e => { if (e.key === 'Enter') onclick(r); }; });
+  $('hb').querySelectorAll('.track').forEach(tr => { const r = rows[+tr.dataset.i];
+    tr.onmousemove = e => tip(e, r.name, [['NP despachadas', fmt(r.tot)], ...ST.filter(t => r[t.k]).map(t => [t.n, `${fmt(r[t.k])} · ${pc(r[t.k], r.tot)}`, t.hex])]); tr.onmouseleave = hideTip; tr.onclick = () => onclick(r); });
+}
+function viewClientes(T) {
+  const G = groupBy(T, o => o.cli).map(g => Object.assign(g, {name:CLI[g.key][1]}));
+  if (!G.length) { $('body').innerHTML = emptyMsg; bindReset(); return; }
+  const R = [...G].sort((x, y) => y.SC - x.SC || y.tot - x.tot), shown = S.cliAll ? R : R.slice(0, 15);
+  $('body').innerHTML = `<div class="bar">${legST()}<div class="seg" id="cmode"><button data-m="t" class="${S.cliAll ? '' : 'on'}">Top 15</button><button data-m="a" class="${S.cliAll ? 'on' : ''}">Todos (${fmt(R.length)})</button></div></div><div class="hb" id="hb"></div>`;
+  document.querySelectorAll('#cmode button').forEach(b => b.onclick = () => { S.cliAll = b.dataset.m === 'a'; viewClientes(T); });
+  hbar(shown, ['Cliente', 'NP por estado', '> 7 d / total'], r => `<b style="color:#111827">${fmt(r.SC)}</b> / ${fmt(r.tot)}`, r => { S.cli = r.key; $('cli').value = r.name; S.sel = null; S.open.clear(); render(); });
+}
+function viewVendedores(T) {
+  const G = groupBy(T, o => o.ven).map(g => Object.assign(g, {name:g.key === 0 ? 'Sin vendedor (0)' : 'Vendedor ' + g.key}));
+  if (!G.length) { $('body').innerHTML = emptyMsg; bindReset(); return; }
+  const sh = g => g.tot - g.TR ? g.SC / (g.tot - g.TR) : 0;
+  const R = [...G].sort((x, y) => sh(y) - sh(x) || y.tot - x.tot);
+  $('body').innerHTML = `<div class="bar">${legST()}</div><div class="hb" id="hb"></div>`;
+  hbar(R, ['Vendedor', 'NP por estado', '% > 7 d · NP'], r => `${r.tot - r.TR ? pc(r.SC, r.tot - r.TR) : '–'} · ${fmt(r.tot)}`, r => { S.ven = String(r.key); $('ven').value = String(r.key); S.sel = null; S.open.clear(); render(); });
+}
+
+// ---------- Conformación ----------
+function viewConformacion() {
+  const lastMon = CORTE - ((dt(CORTE).getUTCDay() + 6) % 7);
+  const W = [];
+  for (let s = lastMon; W.length < 16 && s >= firstDay() - 6; s -= 7) {
+    const e = s + 6; let n = 0, ok = 0;
+    for (const o of NPS) { if (!npOk(o)) continue; const f = S.arr ? o.firstAll : o.firstNonArr; if (f < s || f > e) continue;
+      n++; if (o.est === 'OK' && o.cierre != null && o.cierre - f <= UMBRAL) ok++; }
+    W.unshift({s, e, n, ok, mat: CORTE - e > UMBRAL, v: n ? ok / n * 100 : null});
+  }
+  const M = W.filter(w => w.mat && w.n).slice(-12);
+  const B = $('body');
+  if (M.length < 2) { B.innerHTML = '<div class="empty">Menos de 2 semanas con más de 7 días</div>'; return; }
+  B.innerHTML = `<div class="bar"><div class="legend"><span><span class="sw" style="background:#2563eb;height:2px;width:14px"></span>% NP cerradas OK en ≤ 7 días</span><span><span class="sw" style="background:#374151;height:1px;width:14px"></span>Meta ${META_CONF}%</span></div></div><div class="sc" id="chart"></div><h3 style="margin-top:18px">Por semana</h3><div class="tw"><table><tr><th>Semana</th><th class="n">NP con 1er despacho</th><th class="n">Cerradas OK ≤ 7 d</th><th class="n">%</th></tr>${[...M].reverse().map(w => `<tr><td>${ddmmyy(w.s)}</td><td class="n">${fmt(w.n)}</td><td class="n">${fmt(w.ok)}</td><td class="n"><b>${fmt1(Math.round(w.v * 10) / 10)}%</b></td></tr>`).join('')}</table></div>`;
+  const Wd = Math.max(600, $('chart').clientWidth || 1180), H = 260, ml = 44, mr = 70, mt = 20, mb = 30, n = M.length;
+  const max = Math.max(META_CONF + 5, Math.ceil(Math.max(...M.map(w => w.v)) / 5) * 5 + 5);
+  const x = i => ml + i * (Wd - ml - mr) / (n - 1), y = t => mt + (H - mt - mb) * (1 - t / max), st = max > 40 ? 10 : 5;
+  let s = `<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="Porcentaje semanal de NP conformadas dentro de 7 días">`;
+  for (let t = 0; t <= max; t += st) s += `<line x1="${ml}" x2="${Wd - mr}" y1="${y(t)}" y2="${y(t)}" stroke="${t ? '#e5e7eb' : '#c3c2b7'}"/><text x="${ml - 6}" y="${y(t) + 4}" font-size="11" fill="#6b7280" text-anchor="end">${t}%</text>`;
+  s += `<line x1="${ml}" x2="${Wd - mr}" y1="${y(META_CONF)}" y2="${y(META_CONF)}" stroke="#374151" stroke-width="1"/><text x="${Wd - mr + 6}" y="${y(META_CONF) + 4}" font-size="11" fill="#374151">Meta ${META_CONF}%</text>`;
+  s += `<path d="${M.map((w, i) => (i ? 'L' : 'M') + x(i) + ',' + y(w.v)).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  M.forEach((w, i) => { s += `<text x="${x(i)}" y="${H - 8}" font-size="11" fill="#6b7280" text-anchor="middle">${ddmm(w.s)}</text><circle cx="${x(i)}" cy="${y(w.v)}" r="${i === n - 1 ? 4 : 3}" fill="#2563eb" stroke="#fff" stroke-width="2"/><rect class="pth" data-i="${i}" x="${x(i) - 14}" y="${mt}" width="28" height="${H - mt - mb}" fill="transparent"/>`; });
+  const lw = M[n - 1]; s += `<text x="${x(n - 1) - 8}" y="${y(lw.v) - 9}" text-anchor="end" font-size="12" font-weight="600" fill="#111827">${fmt1(Math.round(lw.v * 10) / 10)}%</text></svg>`;
+  $('chart').innerHTML = s;
+  $('chart').querySelectorAll('.pth').forEach(r => { const w = M[+r.dataset.i]; r.onmousemove = e => tip(e, 'Semana del ' + ddmmyy(w.s), [['Cerradas OK ≤ 7 d', fmt1(Math.round(w.v * 10) / 10) + '%'], ['NP con 1er despacho', fmt(w.n)], ['Cerradas OK ≤ 7 d', fmt(w.ok)]]); r.onmouseleave = hideTip; });
+}
+
+// ---------- Ayuda ----------
+function viewAyuda() {
+  const dl = rows => `<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  const nd = Q.desp_sin_arr.length;
+  $('body').innerHTML = `<div class="help"><div><h3>Definiciones</h3>${dl([
+    ['NP', 'Pedido del cliente; una o más entregas (OCA)'],
+    ['Entrega despachada', 'Pasó por estado 6 (En tránsito)'],
+    ['Fecha de despacho', 'Primer día con estado ≥ 6, sin contar 9'],
+    ['NP por día', 'NP con ≥ 1 entrega despachada ese día'],
+    ['NP por semana, mes o año', 'NP distintas del período'],
+    ['Estado de la NP', 'Con problema > Abierta > 7 d > Abierta ≤ 7 d > Parcial > Cerrada OK'],
+    ['Con problema', 'Alguna entrega en 8 o 10'],
+    ['Abierta > 7 d / ≤ 7 d', 'Alguna entrega en 6, con más / hasta 7 días'],
+    ['Parcial', 'Lo despachado conforme; entregas en 1 a 5'],
+    ['Abiertas', 'Abierta > 7 d + Abierta ≤ 7 d'],
+    ['Cerradas', 'Cerrada OK + Con problema + Parcial'],
+    ['Conformación', 'NP con 1er despacho en la semana, Cerrada OK en ≤ 7 d'],
+    ['Meta de conformación', META_CONF + '%'],
+    ['Período anterior', 'Mismo largo, inmediatamente antes'],
+    ['% en barras', 'Enteros que suman 100%; tooltip con 1 decimal'],
+    ['Corte', ddmmyy(CORTE) + ' · día de extracción (ART), incompleto'],
+    ['Fuente', 'API de seguimiento de Gestionarme']])}</div>
+    <div><h3>Calidad de dato</h3>${dl([
+    ['Entregas leídas', fmt(Q.entregas_total)],
+    ['Entregas despachadas', fmt(Q.despachadas)],
+    ['Arrastre 09/06', `${fmt(Q.arrastre_ent)} entregas · ${fmt(Q.arrastre_np)} NP · excluido por defecto`],
+    ['No conforme sin despacho', `${fmt(Q.no_conforme_sin_despacho)} · excluidas`],
+    ['De En tránsito a pendiente', `${fmt(Q.revertida_a_pendiente)} · tratadas como pendientes`],
+    ['Entregas sin kg', `${fmt(Q.kg0)} · ${pc(Q.kg0, nd)} de las despachadas`],
+    ['OCA compartidas entre NP', fmt(Q.ocas_compartidas)],
+    ['% confirmado > 100', fmt(Q.pct100)],
+    ['Con transportista', `${fmt(Q.trp)} · ${pc(Q.trp, nd)}`],
+    ['NP sin vendedor', fmt(Q.ven0)],
+    ['Anuladas post-despacho', fmt(Q.an)],
+    ['Precisión de fechas', 'Día (sin hora)']])}</div></div>`;
+}
+
+// ================= render =================
+let P = [];
+function render() {
+  const v = ALLV.find(x => x.id === VIEW) || VIEWS[0];
+  document.querySelectorAll('.nav a').forEach(a => { const on = a.dataset.v === v.id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('crumb').textContent = v.n; $('title').textContent = v.n; $('pic').innerHTML = svgI(v.ic);
+  document.title = 'Tracking · ' + v.n;
+  const help = v.id === 'ayuda';
+  $('gran').style.display = help ? 'none' : ''; $('filters').style.display = help ? 'none' : '';
+  document.querySelectorAll('#gran button').forEach(b => b.classList.toggle('on', b.dataset.g === S.g));
+  const [a, b] = range();
+  P = periods();
+  if (S.sel == null || S.sel >= P.length) { let i = P.length - 1; if (S.g === 'd' && i > 0 && P[i].partial) i--; while (i > 0 && !P[i].np) i--; S.sel = Math.max(0, i); }
+  const T = agg(a, b);
+  const filt = (S.cli !== '' ? ' · ' + esc(CLI[S.cli][1]) : '') + (S.ven !== '' ? ' · Vendedor ' + esc(S.ven) : '');
+  $('meta').innerHTML = `Corte ${ddmmyy(CORTE)} ${EXT.toLocaleTimeString('es-AR', {timeZone:'America/Argentina/Buenos_Aires', hour:'2-digit', minute:'2-digit', hour12:false})} · ${fmt(T.np)} NP despachadas · ${ddmmyy(a)} – ${ddmmyy(b)}${filt}`;
+  hideTip();
+  if (help) return viewAyuda();
+  if (!T.np && v.id !== 'conformacion') { $('body').innerHTML = emptyMsg; bindReset(); return; }
+  switch (v.id) {
+    case 'resumen': return viewResumen(T, a, b);
+    case 'abiertas-cerradas': return chartView(SEG_A, 'NP abiertas y cerradas por período, en porcentaje', true);
+    case 'composicion-abiertas': return chartView(SEG_B, 'Composición de las NP abiertas por período', false);
+    case 'composicion-cerradas': return chartView(SEG_C, 'Composición de las NP cerradas por período', false);
+    case 'detalle': return viewDetalle();
+    case 'clientes': return viewClientes(T);
+    case 'vendedores': return viewVendedores(T);
+    case 'conformacion': return viewConformacion();
+  }
+}
+function route() { const h = location.hash.slice(1); VIEW = ALLV.some(x => x.id === h) ? h : 'resumen'; $('side').classList.remove('open'); $('scrim').classList.remove('open'); render(); window.scrollTo(0, 0); }
+
+// ================= controles =================
+function bindReset() { document.querySelectorAll('[data-reset]').forEach(b => b.onclick = reset); }
+function autoGran() { const [a, b] = range(); if (S.g === 'd' && b - a + 1 > 92) S.g = 'w'; }
+function reset() {
+  Object.assign(S, {g:'d', rng:'30', from:null, to:null, cli:'', ven:'', st:new Set(ST.map(s => s.k)), arr:false, sel:null, ord:'a', lim:50, table:false}); S.open.clear();
+  $('rng').value = '30'; $('customBox').style.display = 'none'; $('cli').value = ''; $('ven').value = ''; $('arr').checked = false;
+  paintChips(); render();
+}
+function paintChips() { document.querySelectorAll('#chips .chip').forEach(c => { const on = S.st.has(c.dataset.k); c.classList.toggle('off', !on); c.setAttribute('aria-pressed', on); }); }
+$('chips').innerHTML = ST.map(s => `<span class="chip" role="button" tabindex="0" data-k="${s.k}">${swatch(s.k)}${s.n}</span>`).join('');
+document.querySelectorAll('#chips .chip').forEach(c => { const t = () => { const k = c.dataset.k; if (S.st.has(k)) { if (S.st.size > 1) S.st.delete(k); } else S.st.add(k); paintChips(); S.lim = 50; render(); };
+  c.onclick = t; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
+paintChips();
+const cliNames = new Map(); NPS.forEach(o => cliNames.set(CLI[o.cli][1], o.cli));
+$('cliList').innerHTML = [...cliNames.keys()].sort((a, b) => a.localeCompare(b, 'es')).map(n => `<option value="${esc(n)}">`).join('');
+const vens = [...new Set(NPS.map(o => o.ven))].sort((a, b) => a - b);
+$('ven').insertAdjacentHTML('beforeend', vens.map(v => `<option value="${v}">${v === 0 ? 'Sin vendedor (0)' : 'Vendedor ' + v}</option>`).join(''));
+$('cli').addEventListener('input', () => { const v = $('cli').value.trim(); if (v === '') { if (S.cli !== '') { S.cli = ''; S.sel = null; render(); } return; }
+  if (cliNames.has(v)) { S.cli = cliNames.get(v); S.sel = null; S.open.clear(); render(); } });
+$('cli').addEventListener('change', () => { const v = $('cli').value.trim(); if (v && !cliNames.has(v)) { const m = [...cliNames.keys()].find(n => n.toLowerCase().includes(v.toLowerCase())); if (m) { $('cli').value = m; S.cli = cliNames.get(m); S.sel = null; render(); } } });
+$('ven').onchange = () => { S.ven = $('ven').value; S.sel = null; S.open.clear(); render(); };
+$('arr').onchange = () => { S.arr = $('arr').checked; S.sel = null; render(); };
+$('rng').onchange = () => { S.rng = $('rng').value; $('customBox').style.display = S.rng === 'custom' ? '' : 'none';
+  if (S.rng === 'custom') { const [a, b] = range(); $('dFrom').value = d2s(a); $('dTo').value = d2s(b); S.from = a; S.to = b; }
+  S.sel = null; autoGran(); render(); };
+$('dFrom').min = $('dTo').min = d2s(GOLIVE); $('dFrom').max = $('dTo').max = d2s(CORTE);
+const cust = () => { if ($('dFrom').value) S.from = s2d($('dFrom').value); if ($('dTo').value) S.to = s2d($('dTo').value); if (S.from > S.to) [S.from, S.to] = [S.to, S.from]; S.sel = null; autoGran(); render(); };
+$('dFrom').onchange = cust; $('dTo').onchange = cust;
+document.querySelectorAll('#gran button').forEach(b => b.onclick = () => { S.g = b.dataset.g; S.sel = null; S.open.clear(); S.lim = 50; render(); });
+$('reset').onclick = reset;
+$('burger').onclick = () => { $('side').classList.toggle('open'); $('scrim').classList.toggle('open'); };
+$('scrim').onclick = () => { $('side').classList.remove('open'); $('scrim').classList.remove('open'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideTip(); $('side').classList.remove('open'); $('scrim').classList.remove('open'); } });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+addEventListener('hashchange', route);
+route();
+window.__NP = {S, render, agg, periods, s2d, CORTE, NPS, Q, range, P:() => P};
+})();
+</script>
+</body></html>
